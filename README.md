@@ -41,6 +41,40 @@ claude-profile status           login method and email per profile
 
 Names use lowercase letters, digits, `-` and `_`.
 
+## Editors and Claude Desktop
+
+An app does not run the `claude-<name>` launchers; it uses the profile named by `CLAUDE_CONFIG_DIR` in
+its own environment, and the default profile when that is unset.
+
+**VS Code and Cursor.** To bind an editor to a profile, add both settings to its user `settings.json`.
+The first covers the Claude Code chat panel, the second the integrated terminal. The extension accepts
+only an absolute path.
+
+```json
+"claudeCode.environmentVariables": [
+  { "name": "CLAUDE_CONFIG_DIR", "value": "/Users/you/.claude-personal" }
+],
+"terminal.integrated.env.osx": { "CLAUDE_CONFIG_DIR": "/Users/you/.claude-personal" }
+```
+
+An editor without these settings inherits `CLAUDE_CONFIG_DIR` from whatever started it: nothing when
+opened from the Dock or Finder, the bound profile when opened with `code .` or `cursor .` from a bound
+editor's terminal.
+
+**Claude Desktop.** Desktop takes its environment from a login shell it starts with
+`CLAUDE_DESKTOP_RESOLVING_ENVIRONMENT=1` set, so a line in `~/.zshrc` binds Desktop alone:
+
+```sh
+[[ -n $CLAUDE_DESKTOP_RESOLVING_ENVIRONMENT ]] && export CLAUDE_CONFIG_DIR="$HOME/.claude-personal"
+```
+
+Quit and reopen Desktop after the change. This sets the profile of Desktop's Claude Code sessions; the
+Desktop app's own sign-in is separate. The variable is not in Anthropic's documentation and can change
+with a Desktop release.
+
+Each session records the app that started it as `"entrypoint"` (`claude-vscode` for both editors,
+`claude-desktop`, `cli`) in `<profile>/sessions/*.json`, which shows which app writes to which profile.
+
 ## How it works
 
 A profile is a directory: `~/.claude` for the default, `~/.claude-<name>` for the rest. Sourcing the file
