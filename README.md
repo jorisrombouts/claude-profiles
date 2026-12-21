@@ -95,11 +95,18 @@ it is missing.
 | login and organisation | the `claude` binary and its version |
 | `settings.json`, memory, history | a repo's own `CLAUDE.md` and `.claude/` |
 | plugins, marketplaces, org-synced plugins | Chrome integration |
-| MCP servers, projects, sessions | |
+| MCP servers, projects, sessions | git identity (`~/.gitconfig`) |
+| | `gh` login (`~/.config/gh`) |
+| | AWS credentials (`~/.aws`) |
 
 Chrome has one native-host registration for Claude Code, and it runs `claude` without
 `CLAUDE_CONFIG_DIR`, so the browser belongs to the default profile. `claude-profile add` writes
 `"claudeInChromeDefaultEnabled": false` into each new profile so it stays that way.
+
+git, `gh` and AWS read their own files, so every profile commits, pushes and calls AWS as the same
+identity. Scope them yourself: an `includeIf "gitdir:~/Projects/Personal/"` in `~/.gitconfig` for a
+per-folder email, and in a profile's `settings.json` an `env` entry such as `"GH_CONFIG_DIR": "/var/empty"`
+or `"AWS_CONFIG_FILE": "/dev/null"` with a `Read(~/.aws/**)` deny to keep that profile out.
 
 ## Uninstall
 
